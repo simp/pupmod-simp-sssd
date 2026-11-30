@@ -42,11 +42,11 @@
 
 * [`Sssd::ADDefaultRight`](#Sssd--ADDefaultRight): List of valid types for AD Provider setting ad_gpo_default_right
 * [`Sssd::AccessProvider`](#Sssd--AccessProvider): List of valid  SSSD domain access providers
-* [`Sssd::AuthProvider`](#Sssd--AuthProvider): List of valid types for sssd domain authentication provider
+* [`Sssd::AuthProvider`](#Sssd--AuthProvider): List of valid types for sssd domain authentication provider `files` is deprecated: sssd 2.12 (EL10) no longer has a files provider.
 * [`Sssd::ChpassProvider`](#Sssd--ChpassProvider): List of valid types for sssd domain change password provider
 * [`Sssd::DebugLevel`](#Sssd--DebugLevel): Integer[0-9] or 2 byte Hexidecimal (ex. 0x0201)
 * [`Sssd::EntryOptions`](#Sssd--EntryOptions): Options for one entry of a list parameter
-* [`Sssd::IdProvider`](#Sssd--IdProvider): List of valid type for sssd domain ID provider.
+* [`Sssd::IdProvider`](#Sssd--IdProvider): List of valid type for sssd domain ID provider. `files` is deprecated: sssd 2.12 (EL10) no longer has a files provider.
 * [`Sssd::IniListItem`](#Sssd--IniListItem): A single element of a comma-separated ``sssd.conf`` list value
 * [`Sssd::IniSectionName`](#Sssd--IniSectionName): The name of a section in an ``sssd.conf``-style file
 * [`Sssd::IniSettings`](#Sssd--IniSettings): An ``sssd.conf``-style configuration expressed as structured data
@@ -1779,7 +1779,8 @@ This will be placed at [domain/$name] in the configuration file.
 
 Data type: `Sssd::IdProvider`
 
-
+The ID provider.  `files` is deprecated: sssd 2.12 (EL10) has no files
+provider, so on EL10 and later using it logs a deprecation warning.
 
 ##### <a name="-sssd--domain--debug_level"></a>`debug_level`
 
@@ -1977,7 +1978,8 @@ Default value: `undef`
 
 Data type: `Optional[Sssd::AuthProvider]`
 
-
+The authentication provider.  `files` is deprecated on EL10 and later,
+as for `id_provider`.
 
 Default value: `undef`
 
@@ -2709,7 +2711,8 @@ Default value: `undef`
 
 ### <a name="sssd--provider--files"></a>`sssd::provider::files`
 
-NOTE: This defined type has no effect on SSSD < 1.16.0
+NOTE: This defined type has no effect on SSSD < 1.16.0, and is deprecated
+on EL10 and later, whose sssd 2.12 has no files provider.
 
 $name should be the name of the associated domain in sssd.conf.
 
@@ -4796,13 +4799,14 @@ Alias of `Enum['interactive', 'remote_interactive', 'network', 'batch', 'service
 
 List of valid  SSSD domain access providers
 
-Alias of `Enum['permit', 'deny', 'ldap', 'ipa', 'ad', 'simple']`
+Alias of `Enum['permit', 'deny', 'ldap', 'ipa', 'ad', 'simple', 'krb5', 'proxy']`
 
 ### <a name="Sssd--AuthProvider"></a>`Sssd::AuthProvider`
 
 List of valid types for sssd domain authentication provider
+`files` is deprecated: sssd 2.12 (EL10) no longer has a files provider.
 
-Alias of `Enum['ldap', 'krb5', 'ipa', 'ad', 'proxy', 'files', 'none']`
+Alias of `Enum['ldap', 'krb5', 'ipa', 'ad', 'idp', 'proxy', 'files', 'none']`
 
 ### <a name="Sssd--ChpassProvider"></a>`Sssd::ChpassProvider`
 
@@ -4826,8 +4830,9 @@ Alias of `Struct[{ Optional['ensure'] => Enum['present', 'absent'] }]`
 ### <a name="Sssd--IdProvider"></a>`Sssd::IdProvider`
 
 List of valid type for sssd domain ID provider.
+`files` is deprecated: sssd 2.12 (EL10) no longer has a files provider.
 
-Alias of `Enum['proxy', 'ldap', 'ipa', 'ad', 'files']`
+Alias of `Enum['proxy', 'ldap', 'ipa', 'ad', 'idp', 'files']`
 
 ### <a name="Sssd--IniListItem"></a>`Sssd::IniListItem`
 

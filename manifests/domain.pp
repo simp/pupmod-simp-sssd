@@ -26,6 +26,8 @@
 #   This will be placed at [domain/$name] in the configuration file.
 #
 # @param id_provider
+#   The ID provider.  `files` is deprecated: sssd 2.12 (EL10) has no files
+#   provider, so on EL10 and later using it logs a deprecation warning.
 # @param debug_level
 # @param debug_timestamps
 # @param debug_microseconds
@@ -51,6 +53,8 @@
 # @param ignore_group_members
 # @param access_provider
 # @param auth_provider
+#   The authentication provider.  `files` is deprecated on EL10 and later,
+#   as for `id_provider`.
 # @param chpass_provider
 # @param sudo_provider
 # @param selinux_provider
@@ -174,6 +178,10 @@ define sssd::domain (
   Optional[Sssd::SimpleAccessList]           $simple_deny_groups           = undef,
   Optional[Hash]                             $custom_options               = undef,
 ) {
+  if ($id_provider == 'files' or $auth_provider == 'files') and Integer($facts['os']['release']['major']) >= 10 {
+    deprecation("sssd::domain::${name}::files", "sssd::domain[${name}] uses the 'files' provider, which sssd 2.12 (EL10 and later) no longer supports.", false)
+  }
+
   # Settings left undef are not managed.  subdomain_enumerate has always been
   # written only when it is turned on.
   $_settings = {

@@ -1,6 +1,7 @@
 # @summary Configures the 'files' id_provider section of a particular domain.
 #
-# NOTE: This defined type has no effect on SSSD < 1.16.0
+# NOTE: This defined type has no effect on SSSD < 1.16.0, and is deprecated
+# on EL10 and later, whose sssd 2.12 has no files provider.
 #
 # $name should be the name of the associated domain in sssd.conf.
 #
@@ -21,6 +22,10 @@ define sssd::provider::files (
   Optional[Array[Stdlib::Absolutepath]] $passwd_files = undef,
   Optional[Array[Stdlib::Absolutepath]] $group_files  = undef,
 ) {
+  if Integer($facts['os']['release']['major']) >= 10 {
+    deprecation("sssd::provider::files::${name}", "sssd::provider::files[${name}] configures the 'files' provider, which sssd 2.12 (EL10 and later) no longer supports.", false)
+  }
+
   # Settings left undef, or set to an empty list, are not managed.
   $_settings = {
     'passwd_files' => $passwd_files ? { Array[Any, 1] => $passwd_files.join(', '), default => undef },

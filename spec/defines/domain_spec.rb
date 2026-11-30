@@ -29,6 +29,29 @@ describe 'sssd::domain' do
           is_expected.not_to contain_ini_setting("sssd /etc/sssd/conf.d/50_puppet_domain_#{title}.conf [domain/#{title}] description")
         end
 
+        context 'with the idp id and auth providers' do
+          let(:params) { { id_provider: 'idp', auth_provider: 'idp' } }
+
+          it { is_expected.to compile.with_all_deps }
+          it { expect(entry_content("puppet_domain_#{title}")).to match(%r{^id_provider = idp$.*^auth_provider = idp$}m) }
+        end
+
+        ['krb5', 'proxy'].each do |access|
+          context "with access_provider #{access}" do
+            let(:params) { super().merge(access_provider: access) }
+
+            it { is_expected.to compile.with_all_deps }
+            it { expect(entry_content("puppet_domain_#{title}")).to match(%r{^access_provider = #{access}$}) }
+          end
+        end
+
+        context 'with the deprecated files provider' do
+          let(:params) { { id_provider: 'files' } }
+
+          it { is_expected.to compile.with_all_deps }
+          it { expect(entry_content("puppet_domain_#{title}")).to match(%r{^id_provider = files$}) }
+        end
+
         context 'with custom_options' do
           let(:params) do
             super().merge(

@@ -1,3 +1,10 @@
+* Mon Nov 30 2026 Hazel Caballero <hazel@sicura.us> - 11.2.0
+- `sssd::domain` accepts `idp` as `id_provider` and `auth_provider`, and `krb5`
+  and `proxy` as `access_provider`
+- Deprecated the `files` provider: on EL10 and later, `sssd::provider::files`
+  and an `sssd::domain` using `files` as `id_provider` or `auth_provider` log a
+  deprecation warning, because sssd 2.12 no longer has a files provider
+
 * Tue Nov 24 2026 Hazel Caballero <hazel@sicura.us> - 11.1.0
 - Fixed an `sssd::domains_entries` entry with `ensure: absent` for the IPA
   domain being overridden when `sssd::auto_add_ipa_domain` is `true`
