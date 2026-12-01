@@ -45,11 +45,33 @@ describe 'sssd::domain' do
           end
         end
 
-        context 'with the deprecated files provider' do
+        context 'with the files provider' do
           let(:params) { { id_provider: 'files' } }
 
           it { is_expected.to compile.with_all_deps }
           it { expect(entry_content("puppet_domain_#{title}")).to match(%r{^id_provider = files$}) }
+        end
+
+        {
+          'files id_provider' => { id_provider: 'files' },
+          'files auth_provider' => { id_provider: 'ldap', auth_provider: 'files' },
+        }.each do |label, files_params|
+          context "with a #{label}" do
+            # A title no other example uses, so rspec-puppet compiles afresh
+            # instead of returning a cached catalog that skipped deprecation().
+            let(:title) { "warn_#{label.tr(' ', '_')}" }
+            let(:params) { files_params }
+
+            it 'warns only on EL10 and later' do
+              if os_facts.dig(:os, :release, :major).to_i >= 10
+                expect(Puppet).to receive(:deprecation_warning).with(%r{SSSD 2\.10 and later}, "sssd::domain::#{title}::files")
+              else
+                expect(Puppet).not_to receive(:deprecation_warning)
+              end
+
+              is_expected.to compile.with_all_deps
+            end
+          end
         end
 
         context 'with custom_options' do

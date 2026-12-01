@@ -26,8 +26,9 @@
 #   This will be placed at [domain/$name] in the configuration file.
 #
 # @param id_provider
-#   The ID provider.  `files` is deprecated: sssd 2.12 (EL10) has no files
-#   provider, so on EL10 and later using it logs a deprecation warning.
+#   The ID provider.  `files` is not supported on EL10 and later, whose
+#   SSSD (2.10+) no longer has a files provider, and logs a warning there.
+#   Use `proxy` with `proxy_lib_name => 'files'` instead.
 # @param debug_level
 # @param debug_timestamps
 # @param debug_microseconds
@@ -53,8 +54,8 @@
 # @param ignore_group_members
 # @param access_provider
 # @param auth_provider
-#   The authentication provider.  `files` is deprecated on EL10 and later,
-#   as for `id_provider`.
+#   The authentication provider.  `files` is not supported on EL10 and
+#   later, as for `id_provider`.
 # @param chpass_provider
 # @param sudo_provider
 # @param selinux_provider
@@ -179,7 +180,7 @@ define sssd::domain (
   Optional[Hash]                             $custom_options               = undef,
 ) {
   if ($id_provider == 'files' or $auth_provider == 'files') and Integer($facts['os']['release']['major']) >= 10 {
-    deprecation("sssd::domain::${name}::files", "sssd::domain[${name}] uses the 'files' provider, which sssd 2.12 (EL10 and later) no longer supports.", false)
+    deprecation("sssd::domain::${name}::files", "sssd::domain[${name}] uses the 'files' provider, which SSSD 2.10 and later (EL10+) no longer has. Use id_provider 'proxy' with proxy_lib_name 'files' instead.", false)
   }
 
   # Settings left undef are not managed.  subdomain_enumerate has always been
