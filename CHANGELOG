@@ -1,10 +1,12 @@
 * Mon Nov 30 2026 Hazel Caballero <hazel@sicura.us> - 11.2.0
 - `sssd::domain` accepts `idp` as `id_provider` and `auth_provider`, and `krb5`
-  and `proxy` as `access_provider`
-- `sssd::provider::files`, and an `sssd::domain` using `files` as
-  `id_provider` or `auth_provider`, log a warning on EL10 and later, whose
-  SSSD (2.10+) no longer has a files provider; use a `proxy` domain with
-  `proxy_lib_name => 'files'` instead
+  and `proxy` as `access_provider`.  `idp` needs SSSD 2.11 or later (EL10.1
+  and later) and the `sssd-idp` package, which the module does not install;
+  on an older SSSD it fails compilation
+- An `sssd::domain` using `files` as `id_provider` or `auth_provider` logs a
+  deprecation warning where SSSD has no files provider (SSSD 2.11 and later,
+  and EL10).  Use `proxy` with `proxy_lib_name` (identity) or
+  `proxy_pam_target` (authentication) instead
 
 * Tue Nov 24 2026 Hazel Caballero <hazel@sicura.us> - 11.1.0
 - Fixed an `sssd::domains_entries` entry with `ensure: absent` for the IPA

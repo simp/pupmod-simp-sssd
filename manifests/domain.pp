@@ -26,9 +26,14 @@
 #   This will be placed at [domain/$name] in the configuration file.
 #
 # @param id_provider
-#   The ID provider.  `files` is not supported on EL10 and later, whose
-#   SSSD (2.10+) no longer has a files provider, and logs a warning there.
-#   Use `proxy` with `proxy_lib_name => 'files'` instead.
+#   The ID provider.
+#
+#   * `files` is not in SSSD 2.11 and later, or in EL10's SSSD.  There it
+#     logs a deprecation warning; use `proxy` with `proxy_lib_name => 'files'`
+#     instead.
+#   * `idp` needs SSSD 2.11 or later (EL10.1 and later), and fails
+#     compilation on an older SSSD.  It also needs the `sssd-idp` package,
+#     which this module does not install.
 # @param debug_level
 # @param debug_timestamps
 # @param debug_microseconds
@@ -54,8 +59,9 @@
 # @param ignore_group_members
 # @param access_provider
 # @param auth_provider
-#   The authentication provider.  `files` is not supported on EL10 and
-#   later, as for `id_provider`.
+#   The authentication provider.  `files` and `idp` have the same limits as
+#   for `id_provider`.  Where `files` is unavailable, use `proxy` with
+#   `proxy_pam_target` instead.
 # @param chpass_provider
 # @param sudo_provider
 # @param selinux_provider
@@ -179,8 +185,18 @@ define sssd::domain (
   Optional[Sssd::SimpleAccessList]           $simple_deny_groups           = undef,
   Optional[Hash]                             $custom_options               = undef,
 ) {
-  if ($id_provider == 'files' or $auth_provider == 'files') and Integer($facts['os']['release']['major']) >= 10 {
-    deprecation("sssd::domain::${name}::files", "sssd::domain[${name}] uses the 'files' provider, which SSSD 2.10 and later (EL10+) no longer has. Use id_provider 'proxy' with proxy_lib_name 'files' instead.", false)
+  # Check the provider first, so domains that use neither never read facts.
+  if 'idp' in [$id_provider, $auth_provider] and !sssd::provider_supported('idp') {
+    fail("sssd::domain[${name}]: the 'idp' provider needs SSSD 2.11 or later (EL10.1 and later)")
+  }
+
+  if 'files' in [$id_provider, $auth_provider] and !sssd::provider_supported('files') {
+    if $id_provider == 'files' {
+      deprecation("sssd::domain::${name}::id_provider", "sssd::domain[${name}]: this node's SSSD has no 'files' provider. Use id_provider 'proxy' with proxy_lib_name 'files' instead.", false)
+    }
+    if $auth_provider == 'files' {
+      deprecation("sssd::domain::${name}::auth_provider", "sssd::domain[${name}]: this node's SSSD has no 'files' provider. Use auth_provider 'proxy' with proxy_pam_target set to a PAM service instead.", false)
+    }
   }
 
   # Settings left undef are not managed.  subdomain_enumerate has always been

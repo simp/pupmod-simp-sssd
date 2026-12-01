@@ -1,4 +1,6 @@
 # @summary List of valid types for sssd domain authentication provider
 #
-# `files` is not supported on EL10+: SSSD 2.10 removed the files provider.
+# List of valid types for sssd domain authentication provider.  See
+# `sssd::domain`'s `id_provider` for the SSSD releases that lack `files` or
+# `idp`.
 type Sssd::AuthProvider = Enum['ldap', 'krb5','ipa','ad','idp','proxy','files', 'none']

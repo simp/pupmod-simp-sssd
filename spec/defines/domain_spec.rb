@@ -32,8 +32,28 @@ describe 'sssd::domain' do
         context 'with the idp id and auth providers' do
           let(:params) { { id_provider: 'idp', auth_provider: 'idp' } }
 
-          it { is_expected.to compile.with_all_deps }
-          it { expect(entry_content("puppet_domain_#{title}")).to match(%r{^id_provider = idp$.*^auth_provider = idp$}m) }
+          context 'with SSSD 2.10 installed' do
+            let(:facts) { os_facts.merge(sssd_version: '2.10.2') }
+
+            it { is_expected.to compile.and_raise_error(%r{'idp' provider needs SSSD 2\.11 or later}) }
+          end
+
+          context 'with SSSD 2.11 installed' do
+            let(:facts) { os_facts.merge(sssd_version: '2.11.1') }
+
+            it { is_expected.to compile.with_all_deps }
+            it { expect(entry_content("puppet_domain_#{title}")).to match(%r{^id_provider = idp$.*^auth_provider = idp$}m) }
+          end
+
+          context 'before SSSD is installed' do
+            let(:facts) { os_facts.reject { |k, _| k == :sssd_version } }
+
+            if os_facts.dig(:os, :release, :major).to_i >= 10
+              it { is_expected.to compile.with_all_deps }
+            else
+              it { is_expected.to compile.and_raise_error(%r{'idp' provider needs SSSD 2\.11 or later}) }
+            end
+          end
         end
 
         ['krb5', 'proxy'].each do |access|
@@ -45,31 +65,41 @@ describe 'sssd::domain' do
           end
         end
 
-        context 'with the files provider' do
-          let(:params) { { id_provider: 'files' } }
-
-          it { is_expected.to compile.with_all_deps }
-          it { expect(entry_content("puppet_domain_#{title}")).to match(%r{^id_provider = files$}) }
-        end
-
         {
-          'files id_provider' => { id_provider: 'files' },
-          'files auth_provider' => { id_provider: 'ldap', auth_provider: 'files' },
-        }.each do |label, files_params|
-          context "with a #{label}" do
+          'id_provider' => { id_provider: 'files' },
+          'auth_provider' => { id_provider: 'ldap', auth_provider: 'files' },
+        }.each do |param, files_params|
+          context "with files as #{param}" do
             # A title no other example uses, so rspec-puppet compiles afresh
             # instead of returning a cached catalog that skipped deprecation().
-            let(:title) { "warn_#{label.tr(' ', '_')}" }
+            let(:title) { "files_#{param}" }
             let(:params) { files_params }
+            let(:key) { "sssd::domain::#{title}::#{param}" }
+            let(:remedy) { (param == 'id_provider') ? %r{proxy_lib_name 'files'} : %r{auth_provider 'proxy' with proxy_pam_target} }
 
-            it 'warns only on EL10 and later' do
+            # Other deprecations may fire during the compile; only this key is
+            # under test.
+            before(:each) { allow(Puppet).to receive(:deprecation_warning) }
+
+            it 'writes the setting, and warns only on EL10 and later' do
               if os_facts.dig(:os, :release, :major).to_i >= 10
-                expect(Puppet).to receive(:deprecation_warning).with(%r{SSSD 2\.10 and later}, "sssd::domain::#{title}::files")
+                expect(Puppet).to receive(:deprecation_warning).with(remedy, key)
               else
-                expect(Puppet).not_to receive(:deprecation_warning)
+                expect(Puppet).not_to receive(:deprecation_warning).with(anything, key)
               end
 
               is_expected.to compile.with_all_deps
+              expect(entry_content("puppet_domain_#{title}")).to match(%r{^#{param} = files$})
+            end
+
+            context 'with SSSD 2.11 installed' do
+              let(:title) { "files_#{param}_sssd211" }
+              let(:facts) { os_facts.merge(sssd_version: '2.11.0') }
+
+              it 'warns' do
+                expect(Puppet).to receive(:deprecation_warning).with(remedy, key)
+                is_expected.to compile.with_all_deps
+              end
             end
           end
         end
