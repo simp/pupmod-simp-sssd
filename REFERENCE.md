@@ -34,6 +34,7 @@
 ### Functions
 
 * [`sssd::entries`](#sssd--entries): Resolve a `*_entries` Hash parameter, or its deprecated Array form.  Each entry's `ensure` defaults to `present`.  Before 11.0.0 the Array re
+* [`sssd::provider_supported`](#sssd--provider_supported): Returns whether this node's SSSD has the given domain provider
 * [`sssd::sudo_on`](#sssd--sudo_on): Whether the sudo responder is turned on by the services list  It is turned off when `sudo` is `absent` in the `services_entries` Hash, or the
 * [`sssd::supported_version`](#sssd--supported_version): Returns ``true`` if the version of SSSD installed on the system is supported and ``false`` otherwise.  Assumes that the system is relatively
 * [`sssd::to_ini`](#sssd--to_ini): DEPRECATED: this function is no longer used by the module and will be removed in a future major release.  Render structured configuration dat
@@ -46,7 +47,7 @@
 * [`Sssd::ChpassProvider`](#Sssd--ChpassProvider): List of valid types for sssd domain change password provider
 * [`Sssd::DebugLevel`](#Sssd--DebugLevel): Integer[0-9] or 2 byte Hexidecimal (ex. 0x0201)
 * [`Sssd::EntryOptions`](#Sssd--EntryOptions): Options for one entry of a list parameter
-* [`Sssd::IdProvider`](#Sssd--IdProvider): List of valid type for sssd domain ID provider.
+* [`Sssd::IdProvider`](#Sssd--IdProvider): List of valid types for sssd domain ID provider
 * [`Sssd::IniListItem`](#Sssd--IniListItem): A single element of a comma-separated ``sssd.conf`` list value
 * [`Sssd::IniSectionName`](#Sssd--IniSectionName): The name of a section in an ``sssd.conf``-style file
 * [`Sssd::IniSettings`](#Sssd--IniSettings): An ``sssd.conf``-style configuration expressed as structured data
@@ -1779,7 +1780,14 @@ This will be placed at [domain/$name] in the configuration file.
 
 Data type: `Sssd::IdProvider`
 
+The ID provider.
 
+* `files` is not in SSSD 2.11 and later, or in EL10's SSSD.  There it
+  logs a deprecation warning; use `proxy` with `proxy_lib_name => 'files'`
+  instead.
+* `idp` needs SSSD 2.11 or later (EL10.1 and later), and fails
+  compilation on an older SSSD.  It also needs the `sssd-idp` package,
+  which this module does not install.
 
 ##### <a name="-sssd--domain--debug_level"></a>`debug_level`
 
@@ -1977,7 +1985,9 @@ Default value: `undef`
 
 Data type: `Optional[Sssd::AuthProvider]`
 
-
+The authentication provider.  `files` and `idp` have the same limits as
+for `id_provider`.  Where `files` is unavailable, use `proxy` with
+`proxy_pam_target` instead.
 
 Default value: `undef`
 
@@ -2709,7 +2719,10 @@ Default value: `undef`
 
 ### <a name="sssd--provider--files"></a>`sssd::provider::files`
 
-NOTE: This defined type has no effect on SSSD < 1.16.0
+NOTE: This defined type has no effect on SSSD < 1.16.0, or on SSSD 2.11
+and later and EL10, whose SSSD has no files provider.  There, use an
+`sssd::domain` with `id_provider => 'proxy'` and `proxy_lib_name => 'files'`
+instead; `sssd::domain` warns about a `files` domain.
 
 $name should be the name of the associated domain in sssd.conf.
 
@@ -4662,6 +4675,42 @@ Data type: `Optional[Array[String[1]]]`
 The entries of the deprecated Array parameter, or `undef` when it is
 unset
 
+### <a name="sssd--provider_supported"></a>`sssd::provider_supported`
+
+Type: Puppet Language
+
+Uses the `sssd_version` fact when SSSD is installed.  Before SSSD is
+installed, assumes the SSSD that the OS release ships.
+
+* `files` was removed upstream in SSSD 2.11.0.  EL10 builds SSSD without it
+  from its first release (SSSD 2.10.2), so it is unsupported on EL10 and
+  later whatever the SSSD version.
+* `idp` was added in SSSD 2.11.0 (EL10.1 and later).  Before SSSD is
+  installed, EL10 is assumed to have it, which is wrong only for EL10.0
+  (SSSD 2.10.2); there the next run, with the fact, fails instead.  It also
+  needs the `sssd-idp` package, which this function does not check.
+
+#### `sssd::provider_supported(Enum['files', 'idp'] $provider)`
+
+Uses the `sssd_version` fact when SSSD is installed.  Before SSSD is
+installed, assumes the SSSD that the OS release ships.
+
+* `files` was removed upstream in SSSD 2.11.0.  EL10 builds SSSD without it
+  from its first release (SSSD 2.10.2), so it is unsupported on EL10 and
+  later whatever the SSSD version.
+* `idp` was added in SSSD 2.11.0 (EL10.1 and later).  Before SSSD is
+  installed, EL10 is assumed to have it, which is wrong only for EL10.0
+  (SSSD 2.10.2); there the next run, with the fact, fails instead.  It also
+  needs the `sssd-idp` package, which this function does not check.
+
+Returns: `Boolean`
+
+##### `provider`
+
+Data type: `Enum['files', 'idp']`
+
+The provider to check.
+
 ### <a name="sssd--sudo_on"></a>`sssd::sudo_on`
 
 Type: Puppet Language
@@ -4796,13 +4845,15 @@ Alias of `Enum['interactive', 'remote_interactive', 'network', 'batch', 'service
 
 List of valid  SSSD domain access providers
 
-Alias of `Enum['permit', 'deny', 'ldap', 'ipa', 'ad', 'simple']`
+Alias of `Enum['permit', 'deny', 'ldap', 'ipa', 'ad', 'simple', 'krb5', 'proxy']`
 
 ### <a name="Sssd--AuthProvider"></a>`Sssd::AuthProvider`
 
-List of valid types for sssd domain authentication provider
+List of valid types for sssd domain authentication provider.  See
+`sssd::domain`'s `id_provider` for the SSSD releases that lack `files` or
+`idp`.
 
-Alias of `Enum['ldap', 'krb5', 'ipa', 'ad', 'proxy', 'files', 'none']`
+Alias of `Enum['ldap', 'krb5', 'ipa', 'ad', 'idp', 'proxy', 'files', 'none']`
 
 ### <a name="Sssd--ChpassProvider"></a>`Sssd::ChpassProvider`
 
@@ -4825,9 +4876,10 @@ Alias of `Struct[{ Optional['ensure'] => Enum['present', 'absent'] }]`
 
 ### <a name="Sssd--IdProvider"></a>`Sssd::IdProvider`
 
-List of valid type for sssd domain ID provider.
+List of valid types for sssd domain ID provider.  See `sssd::domain`'s
+`id_provider` for the SSSD releases that lack `files` or `idp`.
 
-Alias of `Enum['proxy', 'ldap', 'ipa', 'ad', 'files']`
+Alias of `Enum['proxy', 'ldap', 'ipa', 'ad', 'idp', 'files']`
 
 ### <a name="Sssd--IniListItem"></a>`Sssd::IniListItem`
 

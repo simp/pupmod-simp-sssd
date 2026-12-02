@@ -1,6 +1,9 @@
 # @summary Configures the 'files' id_provider section of a particular domain.
 #
-# NOTE: This defined type has no effect on SSSD < 1.16.0
+# NOTE: This defined type has no effect on SSSD < 1.16.0, or on SSSD 2.11
+# and later and EL10, whose SSSD has no files provider.  There, use an
+# `sssd::domain` with `id_provider => 'proxy'` and `proxy_lib_name => 'files'`
+# instead; `sssd::domain` warns about a `files` domain.
 #
 # $name should be the name of the associated domain in sssd.conf.
 #
