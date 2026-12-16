@@ -15,6 +15,21 @@
 # @param ipa_server
 # @param ipa_backup_server
 # @param ipa_enable_dns_sites
+#   **Deprecated.**  The option never had an effect, because IPA servers do
+#   not implement it, and SSSD removed it in 2.9.8 (EL9.8) and 2.12.0 (EL10.2).
+#   This parameter will be removed in a future major release.
+#
+#   * `undef` (the default): not managed, where the installed SSSD still has
+#     the option.
+#   * A Boolean: written, where the installed SSSD still has the option, with
+#     a deprecation warning.
+#   * `'absent'`: removed.
+#
+#   Where the installed SSSD no longer has the option, it is always removed
+#   from the section, whatever this is set to, so that SSSD's configuration
+#   validation (`sssctl config-check`) passes.  See `sssd::option_supported()`
+#   for how the installed SSSD is determined.
+#
 # @param ipa_hostname
 # @param ipa_server_mode
 # @param dyndns_auth
@@ -48,7 +63,7 @@ define sssd::provider::ipa (
   String[1]                      $ipa_domain,
   Array[Simplib::Host]           $ipa_server,
   Optional[Array[Simplib::Host]] $ipa_backup_server              = undef,
-  Boolean                        $ipa_enable_dns_sites           = false,
+  Optional[Variant[Boolean, Enum['absent']]] $ipa_enable_dns_sites = undef,
   Simplib::Hostname              $ipa_hostname                   = $facts['networking']['fqdn'],
   Boolean                        $ipa_server_mode                = false,
   Enum['none','GSS-TSIG']        $dyndns_auth                    = 'GSS-TSIG',
@@ -75,12 +90,24 @@ define sssd::provider::ipa (
   Array[String]                  $ldap_tls_cipher_suite          = ['HIGH','-SSLv2'],
   Boolean                        $use_service_discovery          = true,
 ) {
+  if $ipa_enable_dns_sites =~ Boolean {
+    deprecation('sssd::provider::ipa::ipa_enable_dns_sites', 'sssd::provider::ipa: ipa_enable_dns_sites is deprecated and will be removed in a future major release. The option never had an effect, and SSSD 2.9.8 and 2.12.0 removed it; it is not written where the installed SSSD lacks it.', false)
+  }
+
+  # Earlier releases of this module always wrote ipa_enable_dns_sites, and an
+  # SSSD without the option fails its configuration validation on it, so it
+  # is removed there even when the parameter is unset.
+  $_ipa_enable_dns_sites = sssd::option_supported('ipa_enable_dns_sites') ? {
+    true    => $ipa_enable_dns_sites,
+    default => 'absent',
+  }
+
   # Settings left undef are not managed.
   $_settings = {
     'ipa_domain'                     => $ipa_domain,
     'ipa_server'                     => $use_service_discovery ? { true => "_srv_,${ipa_server.join(',')}", default => $ipa_server.join(',') },
     'ipa_backup_server'              => $ipa_backup_server.then |$_v| { $_v.join(',') },
-    'ipa_enable_dns_sites'           => $ipa_enable_dns_sites,
+    'ipa_enable_dns_sites'           => $_ipa_enable_dns_sites,
     'ipa_hostname'                   => $ipa_hostname,
     'ipa_server_mode'                => $ipa_server_mode,
     'dyndns_auth'                    => $dyndns_auth,
