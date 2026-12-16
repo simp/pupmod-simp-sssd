@@ -34,7 +34,6 @@
 ### Functions
 
 * [`sssd::entries`](#sssd--entries): Resolve a `*_entries` Hash parameter, or its deprecated Array form.  Each entry's `ensure` defaults to `present`.  Before 11.0.0 the Array re
-* [`sssd::option_supported`](#sssd--option_supported): Returns whether this node's SSSD accepts the given option
 * [`sssd::provider_supported`](#sssd--provider_supported): Returns whether this node's SSSD has the given domain provider
 * [`sssd::sudo_on`](#sssd--sudo_on): Whether the sudo responder is turned on by the services list  It is turned off when `sudo` is `absent` in the `services_entries` Hash, or the
 * [`sssd::supported_version`](#sssd--supported_version): Returns ``true`` if the version of SSSD installed on the system is supported and ``false`` otherwise.  Assumes that the system is relatively
@@ -2835,22 +2834,13 @@ Default value: `undef`
 
 ##### <a name="-sssd--provider--ipa--ipa_enable_dns_sites"></a>`ipa_enable_dns_sites`
 
-Data type: `Optional[Variant[Boolean, Enum['absent']]]`
+Data type: `Optional[Boolean]`
 
-**Deprecated.**  The option never had an effect, because IPA servers do
-not implement it, and SSSD removed it in 2.9.8 (EL9.8) and 2.12.0 (EL10.2).
-This parameter will be removed in a future major release.
-
-* `undef` (the default): not managed, where the installed SSSD still has
-  the option.
-* A Boolean: written, where the installed SSSD still has the option, with
-  a deprecation warning.
-* `'absent'`: removed.
-
-Where the installed SSSD no longer has the option, it is always removed
-from the section, whatever this is set to, so that SSSD's configuration
-validation (`sssctl config-check`) passes.  See `sssd::option_supported()`
-for how the installed SSSD is determined.
+**Deprecated**, and ignored.  The option never had an effect, because
+IPA servers do not implement it, and SSSD removed it in 2.9.8 (EL9.8) and
+2.12.0 (EL10.2), where its presence fails `sssctl config-check`.  The
+setting is always removed from the domain section, whatever this is set
+to.  This parameter will be removed in a future major release.
 
 Default value: `undef`
 
@@ -4688,38 +4678,6 @@ Data type: `Optional[Array[String[1]]]`
 
 The entries of the deprecated Array parameter, or `undef` when it is
 unset
-
-### <a name="sssd--option_supported"></a>`sssd::option_supported`
-
-Type: Puppet Language
-
-Uses the `sssd_version` fact when SSSD is installed.  Before SSSD is
-installed, assumes the newest SSSD that the OS release ships.
-
-* `ipa_enable_dns_sites` was removed in SSSD 2.12.0 and, on the 2.9 branch,
-  in 2.9.8 (EL9.8).  EL8 ships 2.9.4, which still has it.  Before SSSD is
-  installed, EL9 and later are assumed not to have it, which is wrong only
-  for EL9 before 9.8 and EL10 before 10.2; the next run, with the fact,
-  corrects it.
-
-#### `sssd::option_supported(Enum['ipa_enable_dns_sites'] $option)`
-
-Uses the `sssd_version` fact when SSSD is installed.  Before SSSD is
-installed, assumes the newest SSSD that the OS release ships.
-
-* `ipa_enable_dns_sites` was removed in SSSD 2.12.0 and, on the 2.9 branch,
-  in 2.9.8 (EL9.8).  EL8 ships 2.9.4, which still has it.  Before SSSD is
-  installed, EL9 and later are assumed not to have it, which is wrong only
-  for EL9 before 9.8 and EL10 before 10.2; the next run, with the fact,
-  corrects it.
-
-Returns: `Boolean`
-
-##### `option`
-
-Data type: `Enum['ipa_enable_dns_sites']`
-
-The option to check.
 
 ### <a name="sssd--provider_supported"></a>`sssd::provider_supported`
 

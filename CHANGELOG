@@ -1,13 +1,11 @@
 * Wed Dec 16 2026 Steven Pritchard <steve@sicura.us> - 11.3.0
-- `sssd::provider::ipa` no longer writes `ipa_enable_dns_sites = false` by
-  default.  Where the installed SSSD has no `ipa_enable_dns_sites` option
-  (SSSD 2.9.8 and later on EL9, 2.12.0 and later on EL10), the option is
-  removed from the domain section, so `sssctl config-check` no longer fails
-  and SSSD no longer logs "Attribute 'ipa_enable_dns_sites' is not allowed"
-- Deprecated the `sssd::provider::ipa::ipa_enable_dns_sites` parameter.  The
-  option never had an effect.  The parameter now defaults to `undef` (not
-  managed), also accepts `'absent'`, and will be removed in a future major
-  release
+- `sssd::provider::ipa` no longer writes `ipa_enable_dns_sites`, and removes
+  it from the domain section.  The option never had an effect, and SSSD
+  2.9.8 (EL9.8) and 2.12.0 (EL10.2) removed it, so with it present SSSD
+  logged "Attribute 'ipa_enable_dns_sites' is not allowed" and
+  `sssctl config-check` failed
+- Deprecated the `sssd::provider::ipa::ipa_enable_dns_sites` parameter, which
+  is now ignored and will be removed in a future major release
 
 * Mon Nov 30 2026 Hazel Caballero <hazel@sicura.us> - 11.2.0
 - `sssd::domain` accepts `idp` as `id_provider` and `auth_provider`, and `krb5`
