@@ -7,8 +7,8 @@
 ### Classes
 
 * [`sssd`](#sssd): This class allows you to install and configure SSSD.  A bare `include sssd` installs the SSSD packages and does nothing else. Everything else
-* [`sssd::config`](#sssd--config): Configuration class called from sssd.  Manages the ``[sssd]`` section of '/etc/sssd/sssd.conf' and, optionally, a domain section for the IPA
-* [`sssd::config::ipa_domain`](#sssd--config--ipa_domain): Configures SSSD for the IPA domain to which the host has joined.  When ``sssd::force_ipa_domain`` is true, the IPA domain is configured even
+* [`sssd::config`](#sssd--config): Configuration class called from sssd.  Manages the ``[sssd]`` section of '/etc/sssd/sssd.conf' and, optionally, a domain section for the IPA 
+* [`sssd::config::ipa_domain`](#sssd--config--ipa_domain): Configures SSSD for the IPA domain to which the host has joined.  When ``sssd::force_ipa_domain`` is true, the IPA domain is configured even 
 * [`sssd::install`](#sssd--install): Install the required packages for SSSD
 * [`sssd::install::client`](#sssd--install--client): Install the sssd-client package
 * [`sssd::pki`](#sssd--pki): Class: sssd::pki  Uses the following sssd class parameters to copy certs into a directory for the sssd application  $sssd::pki   * If 'simp',
@@ -24,7 +24,7 @@
 ### Defined types
 
 * [`sssd::config::entry`](#sssd--config--entry): Manage the settings of one section of an SSSD configuration file
-* [`sssd::domain`](#sssd--domain): Define: sssd::domain  This define sets up a domain section in /etc/sssd/conf.d. This domain will be named after '$name' and should be listed
+* [`sssd::domain`](#sssd--domain): Define: sssd::domain  This define sets up a domain section in /etc/sssd/conf.d. This domain will be named after '$name' and should be listed 
 * [`sssd::provider::ad`](#sssd--provider--ad): Set up the 'ad' (Active Directory) id_provider section of a particular domain.
 * [`sssd::provider::files`](#sssd--provider--files): Configures the 'files' id_provider section of a particular domain.
 * [`sssd::provider::ipa`](#sssd--provider--ipa): This define sets up the 'ipa' provider section of a particular domain. $name should be the name of the associated domain in sssd.conf.  See s
@@ -37,7 +37,7 @@
 * [`sssd::option_supported`](#sssd--option_supported): Returns whether this node's SSSD accepts the given option
 * [`sssd::provider_supported`](#sssd--provider_supported): Returns whether this node's SSSD has the given domain provider
 * [`sssd::sudo_on`](#sssd--sudo_on): Whether the sudo responder is turned on by the services list  It is turned off when `sudo` is `absent` in the `services_entries` Hash, or the
-* [`sssd::supported_version`](#sssd--supported_version): Returns ``true`` if the version of SSSD installed on the system is supported and ``false`` otherwise.  Assumes that the system is relatively
+* [`sssd::supported_version`](#sssd--supported_version): Returns ``true`` if the version of SSSD installed on the system is supported and ``false`` otherwise.  Assumes that the system is relatively 
 * [`sssd::to_ini`](#sssd--to_ini): DEPRECATED: this function is no longer used by the module and will be removed in a future major release.  Render structured configuration dat
 
 ### Data types
@@ -4626,7 +4626,7 @@ managed and stays in the list until it is removed with a `--` entry.
 
 #### Examples
 
-#####
+##### 
 
 ```puppet
 sssd::entries({ 'nss' => {}, 'ssh' => { 'ensure' => 'absent' } })
@@ -4660,7 +4660,7 @@ Returns: `Hash[String[1], Enum['present', 'absent']]` Each entry mapped to its r
 
 ##### Examples
 
-######
+###### 
 
 ```puppet
 sssd::entries({ 'nss' => {}, 'ssh' => { 'ensure' => 'absent' } })
@@ -4835,7 +4835,7 @@ destination needs it.
 
 #### Examples
 
-#####
+##### 
 
 ```puppet
 sssd::to_ini({ 'nss' => { 'filter_users' => ['root','named'] } })
@@ -4865,7 +4865,7 @@ Returns: `String`
 
 ##### Examples
 
-######
+###### 
 
 ```puppet
 sssd::to_ini({ 'nss' => { 'filter_users' => ['root','named'] } })
@@ -4963,7 +4963,7 @@ Hiera-supplied Hash carry a ``~`` for "leave this one out".
 
 #### Examples
 
-#####
+##### 
 
 ```puppet
 {
