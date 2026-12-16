@@ -15,6 +15,12 @@
 # @param ipa_server
 # @param ipa_backup_server
 # @param ipa_enable_dns_sites
+#   **Deprecated**, and ignored.  The option never had an effect, because
+#   IPA servers do not implement it, and SSSD removed it in 2.9.8 (EL9.8) and
+#   2.12.0 (EL10.2), where its presence fails `sssctl config-check`.  The
+#   setting is always removed from the domain section, whatever this is set
+#   to.  This parameter will be removed in a future major release.
+#
 # @param ipa_hostname
 # @param ipa_server_mode
 # @param dyndns_auth
@@ -48,7 +54,7 @@ define sssd::provider::ipa (
   String[1]                      $ipa_domain,
   Array[Simplib::Host]           $ipa_server,
   Optional[Array[Simplib::Host]] $ipa_backup_server              = undef,
-  Boolean                        $ipa_enable_dns_sites           = false,
+  Optional[Boolean]              $ipa_enable_dns_sites           = undef,
   Simplib::Hostname              $ipa_hostname                   = $facts['networking']['fqdn'],
   Boolean                        $ipa_server_mode                = false,
   Enum['none','GSS-TSIG']        $dyndns_auth                    = 'GSS-TSIG',
@@ -75,12 +81,18 @@ define sssd::provider::ipa (
   Array[String]                  $ldap_tls_cipher_suite          = ['HIGH','-SSLv2'],
   Boolean                        $use_service_discovery          = true,
 ) {
+  if $ipa_enable_dns_sites =~ NotUndef {
+    deprecation('sssd::provider::ipa::ipa_enable_dns_sites', 'sssd::provider::ipa: ipa_enable_dns_sites is deprecated, ignored, and will be removed in a future major release. The option never had an effect, and SSSD 2.9.8 and 2.12.0 removed it.', false)
+  }
+
   # Settings left undef are not managed.
   $_settings = {
     'ipa_domain'                     => $ipa_domain,
     'ipa_server'                     => $use_service_discovery ? { true => "_srv_,${ipa_server.join(',')}", default => $ipa_server.join(',') },
     'ipa_backup_server'              => $ipa_backup_server.then |$_v| { $_v.join(',') },
-    'ipa_enable_dns_sites'           => $ipa_enable_dns_sites,
+    # A no-op option that earlier releases of this module always wrote, and
+    # that newer SSSD rejects, so it is removed even though nothing set it.
+    'ipa_enable_dns_sites'           => 'absent',
     'ipa_hostname'                   => $ipa_hostname,
     'ipa_server_mode'                => $ipa_server_mode,
     'dyndns_auth'                    => $dyndns_auth,

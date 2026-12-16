@@ -7,6 +7,9 @@ describe 'sssd::provider::ipa' do
       context "on #{os}" do
         let(:facts) { os_facts }
         let(:title) { 'test_ldap_provider' }
+        let(:dns_sites) do
+          "sssd /etc/sssd/conf.d/50_puppet_provider_#{title}_ipa.conf [domain/#{title}] ipa_enable_dns_sites"
+        end
 
         context('with default parameters') do
           let(:params) do
@@ -22,7 +25,6 @@ describe 'sssd::provider::ipa' do
               [domain/#{title}]
               ipa_domain = #{facts[:networking][:domain]}
               ipa_server = _srv_,ipaserver.#{facts[:networking][:domain]}
-              ipa_enable_dns_sites = false
               ipa_hostname = #{facts[:networking][:fqdn]}
               ipa_server_mode = false
               dyndns_auth = GSS-TSIG
@@ -34,6 +36,33 @@ describe 'sssd::provider::ipa' do
 
             expect(entry_content("puppet_provider_#{title}_ipa")).to content_matching(expected)
           }
+
+          it 'removes ipa_enable_dns_sites' do
+            is_expected.to contain_ini_setting(dns_sites).with_ensure('absent')
+          end
+        end
+
+        [true, false].each do |value|
+          context "with ipa_enable_dns_sites set to #{value}" do
+            # A title no other example uses, so rspec-puppet compiles afresh
+            # instead of returning a cached catalog that skipped deprecation().
+            let(:title) { "dns_sites_provider_#{value}" }
+            let(:params) do
+              {
+                ipa_domain: facts[:networking][:domain],
+                ipa_server: ["ipaserver.#{facts[:networking][:domain]}"],
+                ipa_enable_dns_sites: value,
+              }
+            end
+
+            before(:each) { allow(Puppet).to receive(:deprecation_warning) }
+
+            it 'warns, and still removes it' do
+              expect(Puppet).to receive(:deprecation_warning).with(%r{ipa_enable_dns_sites is deprecated, ignored}, 'sssd::provider::ipa::ipa_enable_dns_sites')
+              is_expected.to compile.with_all_deps
+              is_expected.to contain_ini_setting(dns_sites).with_ensure('absent')
+            end
+          end
         end
 
         context('with explicit parameters and use_service_discovery=false') do
@@ -45,7 +74,6 @@ describe 'sssd::provider::ipa' do
               ipa_server: ["ipaserver1.#{facts[:networking][:domain]}"],
               ipa_backup_server: ["ipaserver2.#{facts[:networking][:domain]}"],
               ipa_hostname: "ipaclient1.#{facts[:networking][:domain]}",
-              ipa_enable_dns_sites: true,
               ipa_server_mode: true,
               dyndns_auth: 'none',
               dyndns_force_tcp: false,
@@ -80,7 +108,6 @@ describe 'sssd::provider::ipa' do
               ipa_domain = #{facts[:networking][:domain]}
               ipa_server = ipaserver1.#{facts[:networking][:domain]}
               ipa_backup_server = ipaserver2.#{facts[:networking][:domain]}
-              ipa_enable_dns_sites = true
               ipa_hostname = ipaclient1.#{facts[:networking][:domain]}
               ipa_server_mode = true
               dyndns_auth = none

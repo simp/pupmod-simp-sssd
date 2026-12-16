@@ -2834,11 +2834,15 @@ Default value: `undef`
 
 ##### <a name="-sssd--provider--ipa--ipa_enable_dns_sites"></a>`ipa_enable_dns_sites`
 
-Data type: `Boolean`
+Data type: `Optional[Boolean]`
 
+**Deprecated**, and ignored.  The option never had an effect, because
+IPA servers do not implement it, and SSSD removed it in 2.9.8 (EL9.8) and
+2.12.0 (EL10.2), where its presence fails `sssctl config-check`.  The
+setting is always removed from the domain section, whatever this is set
+to.  This parameter will be removed in a future major release.
 
-
-Default value: `false`
+Default value: `undef`
 
 ##### <a name="-sssd--provider--ipa--ipa_hostname"></a>`ipa_hostname`
 
